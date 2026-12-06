@@ -1,0 +1,326 @@
+/* =========================================
+   REN-03: Solar & Cloud Cover Color Palette
+   ========================================= */
+:root {
+  --bg-light: #F4F7FA;         /* Soft Cloud Mist */
+  --text-dark: #0F2942;        /* Deep Sky / PV Navy */
+  --text-muted: #475569;       /* Overcast Slate */
+  --accent-solar: #F59E0B;     /* Solar Irradiance Amber */
+  --accent-solar-dark: #D97706;/* Warm Sunburst */
+  --sky-blue: #1D4ED8;         /* Photovoltaic Blue */
+  --sky-mid: #1E40AF;          /* Deep Clear Sky */
+  --cloud-border: #CBD5E1;     /* Light Cloud Gray */
+  --card-bg: #FFFFFF;          /* Crisp White */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-light);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 16px;
+  color: var(--text-dark);
+  margin: 0;
+  padding: 0;
+  line-height: 1.55;
+}
+
+/* =========================================
+   Navigation & Header (Sky & Solar Gradient)
+   ========================================= */
+header {
+  padding: 22px 20px;
+  background: linear-gradient(135deg, #0F2942 0%, #1E4976 60%, #2B6CB0 100%);
+  text-align: center;
+  color: #FFFFFF;
+  border-bottom: 4px solid var(--accent-solar);
+}
+
+header h1 {
+  margin: 0 0 6px;
+  font-size: 1.85rem;
+  letter-spacing: 0.2px;
+}
+
+header p {
+  margin: 0;
+  color: #FDE68A; /* Soft Sunlight Gold */
+  font-size: 0.98rem;
+}
+
+header img {
+  width: 80px;
+  height: auto;
+  max-width: 100px;
+  max-height: 100px;
+  transition: transform 0.3s ease;
+}
+
+header img:hover {
+  transform: scale(1.04);
+}
+
+nav {
+  background-color: #0B1F33;
+  color: #E2E8F0;
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(15, 41, 66, 0.15);
+}
+
+nav a,
+nav a:visited {
+  color: #F8FAFC;
+  text-decoration: none;
+  margin: 0 10px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-weight: 500;
+  transition: color 0.25s ease, background-color 0.25s ease, transform 0.2s ease;
+}
+
+nav a:hover {
+  color: #FCD34D; /* Solar Gold hover */
+  background-color: rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+/* =========================================
+   Sections, Cards & Tables
+   ========================================= */
+main section {
+  border-color: var(--cloud-border) !important;
+  border-top-color: var(--accent-solar) !important;
+  box-shadow: 0 6px 18px rgba(15, 41, 66, 0.06);
+}
+
+main h2,
+main h3 {
+  color: var(--text-dark);
+}
+
+table thead tr {
+  background-color: #163A5F !important;
+  color: #FDE68A !important;
+}
+
+table tbody tr {
+  background-color: var(--card-bg);
+  transition: background-color 0.2s ease;
+}
+
+table tbody tr:nth-child(even) {
+  background-color: #F8FAFC;
+}
+
+table tbody td {
+  color: var(--text-dark);
+}
+
+table tbody tr:hover {
+  background-color: rgba(245, 158, 11, 0.08);
+}
+
+/* =========================================
+   Forms & Buttons
+   ========================================= */
+form div {
+  margin-bottom: 12px;
+}
+
+form label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+form input[type="text"],
+form input[type="email"],
+form input[type="password"],
+form select,
+form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--cloud-border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--text-dark);
+  background-color: #FFFFFF;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+form input:focus,
+form select:focus,
+form textarea:focus {
+  outline: none;
+  border-color: var(--sky-blue);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18);
+}
+
+button,
+.btn-primary-custom {
+  background-color: var(--sky-blue);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+button:hover,
+.btn-primary-custom:hover {
+  background-color: var(--accent-solar-dark);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
+}
+
+button:active,
+.btn-primary-custom:active {
+  transform: translateY(0);
+}
+
+/* =========================================
+   Keyframes for Auth & Page Animations
+   ========================================= */
+@keyframes cardEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes skyCloudShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes sunPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slideInAlert {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* =========================================
+   Sign In, Sign Up & Sign Out (Sky-to-Cloud)
+   ========================================= */
+.auth-page {
+  min-height: calc(100vh - 140px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  margin: 0 auto;
+  border-radius: 12px;
+  background: linear-gradient(
+    -45deg,
+    #E0F2FE,
+    #F8FAFC,
+    #FEF3C7,
+    #DBEAFE
+  );
+  background-size: 300% 300%;
+  animation: skyCloudShift 14s ease infinite;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  background-color: var(--card-bg);
+  border: 1px solid var(--cloud-border);
+  border-top: 4px solid var(--accent-solar);
+  border-radius: 10px;
+  padding: 28px 26px;
+  box-shadow: 0 12px 28px rgba(15, 41, 66, 0.12);
+  animation: cardEntrance 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-card--signup {
+  border-top-color: var(--sky-blue);
+}
+
+.auth-card--signout {
+  text-align: center;
+  border-top-color: var(--accent-solar);
+}
+
+.signout-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background-color: rgba(245, 158, 11, 0.16);
+  color: var(--accent-solar-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: bold;
+  animation: sunPulse 0.6s ease-out both;
+}
+
+.flash-msg {
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-bottom: 14px;
+  border-left: 4px solid var(--accent-solar);
+  background-color: #FFFBEB;
+  color: var(--text-dark);
+  animation: slideInAlert 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

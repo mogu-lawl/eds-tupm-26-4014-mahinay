@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Student List</h2>
+  <p>Total Students: {{ students|length }}</p>
+
+  {% if current_user.role == 'admin' %}
+    <form method="POST" action="{{ url_for('add_student') }}">
+      <input type="text" name="name" placeholder="Full Name" required>
+      <input type="email" name="email" placeholder="Email" required>
+      <button type="submit">Add Student</button>
+    </form>
+  {% else %}
+    <p><em>Read-only mode: Only admin users can add or delete student records.</em></p>
+  {% endif %}
+
+  <ul>
+    {% for student in students %}
+      <li>
+        {{ student.full_name }} ({{ student.email }})
+        {% if current_user.role == 'admin' %}
+          <form method="POST" action="{{ url_for('delete_student', id=student.id) }}" style="display:inline;">
+            <button type="submit">Delete</button>
+          </form>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

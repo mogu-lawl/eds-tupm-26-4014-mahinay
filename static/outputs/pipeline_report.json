@@ -1,0 +1,46 @@
+{
+  "summary": {
+    "gen_invalid_timestamps": 0,
+    "weather_invalid_timestamps": 0,
+    "gen_grouped_rows": 3158,
+    "weather_grouped_rows": 3182,
+    "merged_rows": 2102,
+    "raw_rows": 1153,
+    "duplicates_removed": 0,
+    "invalid_flagged_excluded": 0,
+    "missing_removed": 0,
+    "iqr_outliers_flagged": 0,
+    "final_rows": 1153
+  },
+  "analytics": {
+    "ddof": 1,
+    "ac_power": {
+      "count": 1153,
+      "mean": 12386.795,
+      "median": 12680.118,
+      "std": 8296.432,
+      "var": 68830786.462,
+      "iqr": 14561.661,
+      "skewness": 0.092
+    },
+    "irradiation": {
+      "count": 1153,
+      "mean": 0.427,
+      "median": 0.422,
+      "std": 0.297,
+      "var": 0.088,
+      "iqr": 0.503,
+      "skewness": 0.244
+    },
+    "pearson_r_irr_ac": 0.9938,
+    "irr_threshold": 0.422,
+    "high_irradiance_group": {
+      "n": 577,
+      "mean_ac": 19575.655
+    },
+    "low_irradiance_group": {
+      "n": 576,
+      "mean_ac": 5185.454
+    }
+  }
+}

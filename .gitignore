@@ -1,0 +1,19 @@
+ Virtual environment
+flask_app/venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Database
+flask_app/instance/
+
+# Uploaded profile pictures
+flask_app/static/uploads/*
+!flask_app/static/uploads/.gitkeep
+
+# Editor files
+.vscode/
+
+# Environment files
+.env

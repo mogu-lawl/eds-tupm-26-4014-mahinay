@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Home | REN-03 Cloud Cover Interference Analysis{% endblock %}
+
+{% block content %}
+<section style="background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 4px solid #F59E0B; border-radius: 10px; padding: 26px; margin-bottom: 22px;">
+  <span style="display: inline-block; background: rgba(245, 158, 11, 0.16); color: #92400E; font-weight: 600; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;">
+    Pillar 4: Renewable Energy Systems &bull; Topic ID: REN-03
+  </span>
+  <h2 style="margin: 0 0 10px 0; font-size: 1.5rem;">
+    Cloud Cover Interference Analysis in Solar Power Generation
+  </h2>
+  <p style="margin: 0 0 18px 0; color: #475569; font-size: 1rem;">
+    This web application presents a reproducible engineering data analysis pipeline and interactive visualization suite examining how solar irradiance variations and cloud-attenuated intervals relate to AC/DC power generation and operating temperatures.
+  </p>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('dashboard') }}" style="text-decoration: none;">
+        <button type="button" class="btn-primary-custom">Open Research Dashboard</button>
+      </a>
+      <a href="{{ url_for('dataset') }}" style="text-decoration: none;">
+        <button type="button" style="background-color: #0F2942;">Explore Cleaned Dataset</button>
+      </a>
+    {% else %}
+      <a href="{{ url_for('signin') }}" style="text-decoration: none;">
+        <button type="button" class="btn-primary-custom">Sign In to Dashboard</button>
+      </a>
+      <a href="{{ url_for('signup') }}" style="text-decoration: none;">
+        <button type="button" style="background-color: #0F2942;">Create Account</button>
+      </a>
+    {% endif %}
+    <a href="{{ url_for('about') }}" style="text-decoration: none;">
+      <button type="button" style="background-color: #FFFFFF; color: #0F2942; border: 1px solid #CBD5E1;">
+        About &amp; Methodology
+      </button>
+    </a>
+  </div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 22px; background: transparent; border: none; box-shadow: none; padding: 0;">
+  <div style="background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 4px solid #1D4ED8; border-radius: 10px; padding: 20px;">
+    <h3 style="margin-top: 0; margin-bottom: 8px; font-size: 1.1rem;">Engineering Problem</h3>
+    <p style="margin: 0; color: #475569; font-size: 0.95rem;">
+      Fluctuating solar irradiance during daytime intervals causes short-term drops and scatter in photovoltaic AC and DC output, complicating generation consistency and regime comparisons.
+    </p>
+  </div>
+
+  <div style="background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 4px solid #F59E0B; border-radius: 10px; padding: 20px;">
+    <h3 style="margin-top: 0; margin-bottom: 8px; font-size: 1.1rem;">Application Purpose</h3>
+    <p style="margin: 0; color: #475569; font-size: 0.95rem;">
+      Extends the Flask + SQLite + Flask-WTF authentication foundation with a modular Python pipeline, sample statistics, three static graphs, and two playable animations aligned with the research paper.
+    </p>
+  </div>
+
+  <div style="background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 4px solid #0F2942; border-radius: 10px; padding: 20px;">
+    <h3 style="margin-top: 0; margin-bottom: 8px; font-size: 1.1rem;">Protected Access</h3>
+    <p style="margin: 0; color: #475569; font-size: 0.95rem;">
+      User accounts persist in SQLite with hashed passwords and CSRF protection, gating the research dashboard, cleaned dataset explorer, and generated output downloads behind authentication.
+    </p>
+  </div>
+</section>
+{% endblock %}

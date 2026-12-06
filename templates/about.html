@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}About &amp; Methodology | REN-03{% endblock %}
+
+{% block content %}
+<!-- Header Separation Box -->
+<section style="background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 4px solid #F59E0B; border-radius: 10px; padding: 24px; margin-bottom: 20px;">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+    <div>
+      <h2 style="margin: 0 0 6px 0; font-size: 1.5rem; color: #0F2942;">About &amp; Research Methodology</h2>
+      <p style="margin: 0; color: #475569; font-size: 0.94rem;">
+        Topic ID: <strong>REN-03</strong> &bull; Cloud Cover Interference Analysis in Solar Power Generation
+      </p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" style="text-decoration: none;">
+      <button type="button" style="background-color: #0F2942;">Open Research Dashboard</button>
+    </a>
+  </div>
+</section>
+
+<!-- 1. Dataset Source -->
+<section style="background: #FFFFFF; border: 1px solid #CBD5E1; border-left: 4px solid #1D4ED8; border-radius: 10px; padding: 22px 24px; margin-bottom: 18px;">
+  <h3 style="margin: 0 0 8px 0; font-size: 1.15rem; color: #0F2942;">1. Dataset Source</h3>
+  <p style="margin: 0 0 8px 0; color: #334155; font-size: 0.94rem; line-height: 1.6;">
+    Analyzes solar power generation and weather sensor telemetry (15-minute intervals) for plant <code>4135001</code> across daytime operating hours (<code>06:00–18:00</code>), tracking how cloud cover and irradiance shifts affect power output.
+  </p>
+  <p style="margin: 0; color: #475569; font-size: 0.91rem; line-height: 1.55;">
+    <strong>Engineering Variables &amp; Units:</strong> <code>DC_POWER</code> (kW), <code>AC_POWER</code> (kW), <code>IRRADIATION</code> (kW/m²), <code>AMBIENT_TEMPERATURE</code> (°C), and <code>MODULE_TEMPERATURE</code> (°C), alongside pipeline quality flags and derived regime/standardization fields.
+  </p>
+</section>
+
+<!-- 2. Automated 8-Stage Processing Pipeline -->
+<section style="background: #FFFFFF; border: 1px solid #CBD5E1; border-left: 4px solid #F59E0B; border-radius: 10px; padding: 22px 24px; margin-bottom: 18px;">
+  <h3 style="margin: 0 0 10px 0; font-size: 1.15rem; color: #0F2942;">2. Automated 8-Stage Processing Pipeline</h3>
+  <ol style="margin: 0; padding-left: 20px; color: #334155; font-size: 0.92rem; line-height: 1.65;">
+    <li style="margin-bottom: 6px;">
+      <strong style="color: #0F2942;">Load:</strong> Read the generation and weather CSV datasets and verify required columns exist.
+    </li>
+    <li style="margin-bottom: 6px;">
+      <strong style="color: #0F2942;">Standardize:</strong> Parse timestamps (<code>dt</code>) and numeric fields, normalize documented units, and record conversion or parsing issues.
+    </li>
+    <li style="margin-bottom: 6px;">
+      <strong style="color: #0F2942;">Filter:</strong> Apply the approved daytime subset filter (<code>06:00–18:00</code>) in Python to isolate valid operational intervals.
+    </li>
+    <li style="margin-bottom: 6px;">
+      <strong style="color: #0F2942;">Clean:</strong> Handle missing values under documented rules, remove genuine duplicates, and flag out-of-range or IQR anomalies (such as <code>outlier_iqr_ac</code>) for transparent inspection.
+    </li>
+    <li style="margin-bottom: 6px;">
+      <strong style="color: #0F2942;">Analyze:</strong> Compute sample descriptive statistics (count, mean, median, sample SD, and sample variance with <code>ddof=1</code>), distribution metrics, outlier counts, correlation, and irradiance-regime group comparisons.
+    </li>
+    <li style="margin-bottom: 6px;">
+      <strong style="color: #0F2942;">Visualize:</strong> Generate three static research plots and two playable HTML data animations (<code>animation_1_daily_profile.html</code> and <code>animation_2_regime_comparison.html</code>) from the cleaned dataset.
+    </li>
+    <li style="margin-bottom: 6px;">
+      <strong style="color: #0F2942;">Present:</strong> Render numerical outputs, statistical summaries, and visualizations inside authenticated Flask views.
+    </li>
+    <li>
+      <strong style="color: #0F2942;">Export:</strong> Save cleaned dataset CSV (<code>cleaned_dataset.csv</code>), pipeline report JSON (<code>pipeline_report.json</code>), static plots, and playable animations.
+    </li>
+  </ol>
+</section>
+
+<!-- 3. Application Features -->
+<section style="background: #FFFFFF; border: 1px solid #CBD5E1; border-left: 4px solid #1D4ED8; border-radius: 10px; padding: 22px 24px; margin-bottom: 18px;">
+  <h3 style="margin: 0 0 10px 0; font-size: 1.15rem; color: #0F2942;">3. Application Features</h3>
+  <ul style="margin: 0; padding-left: 20px; color: #334155; font-size: 0.92rem; line-height: 1.65;">
+    <li style="margin-bottom: 6px;">
+      <strong style="color: #0F2942;">Persistent SQLite Authentication:</strong> Account registration, hashed password verification, and Flask-Login session protection across protected views.
+    </li>
+    <li style="margin-bottom: 6px;">
+      <strong style="color: #0F2942;">Sign In, Sign Up &amp; Sign Out Views:</strong> Styled authentication pages aligned with the REN-03 navy, slate, and solar-amber palette.
+    </li>
+    <li>
+      <strong style="color: #0F2942;">Protected Research Views &amp; Outputs:</strong> Authenticated access to <code>/dashboard</code>, <code>/dataset</code>, and <code>/about</code>, plus protected output/download handlers.
+    </li>
+  </ul>
+</section>
+
+<!-- 4. Study Limitations -->
+<section style="background: #FFFFFF; border: 1px solid #CBD5E1; border-left: 4px solid #D97706; border-radius: 10px; padding: 22px 24px; margin-bottom: 18px;">
+  <h3 style="margin: 0 0 8px 0; font-size: 1.15rem; color: #0F2942;">4. Study Limitations</h3>
+  <p style="margin: 0; color: #334155; font-size: 0.92rem; line-height: 1.6;">
+    Observed correlations and irradiance-regime differences reflect historical sensor patterns within the filtered daytime sample (<code>06:00–18:00</code>) and do not by themselves establish causal equipment faults or future performance guarantees. Interval sampling (15 minutes), sensor/conversion noise, and transient cloud shading can shift mean vs. median readings and create statistical outliers.
+  </p>
+</section>
+
+<!-- 5. Relationship to the IEEE Research Paper -->
+<section style="background: #FFFFFF; border: 1px solid #CBD5E1; border-left: 4px solid #0F2942; border-radius: 10px; padding: 22px 24px;">
+  <h3 style="margin: 0 0 8px 0; font-size: 1.15rem; color: #0F2942;">5. Relationship to the IEEE Research Paper</h3>
+  <p style="margin: 0; color: #334155; font-size: 0.92rem; line-height: 1.6;">
+    All numerical metrics, subset counts, sample conventions (<code>ddof=1</code>), regime comparisons, static figures, and animation frames presented in this Flask application correspond directly to the methodology and empirical findings in the accompanying REN-03 IEEE research paper.
+  </p>
+</section>
+{% endblock %}

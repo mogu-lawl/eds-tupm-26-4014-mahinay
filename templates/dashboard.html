@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% block title %}Research Dashboard | REN-03{% endblock %}
+
+{% block content %}
+<!-- Header & Controls Card -->
+<section style="background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 4px solid #F59E0B; border-radius: 10px; padding: 24px; margin-bottom: 22px;">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px;">
+    <div>
+      <span style="display: inline-block; background: rgba(245, 158, 11, 0.16); color: #92400E; font-weight: 600; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;">
+        Protected Research View &bull; Topic ID: {{ topic_id | default('REN-03') }}
+      </span>
+      <h2 style="margin: 0 0 8px 0; font-size: 1.5rem;">Research Dashboard</h2>
+      <p style="margin: 0 0 6px 0; color: #0F2942;">
+        <strong>Project:</strong> {{ project_title | default('Cloud Cover Interference Analysis in Solar Power Generation') }} | <strong>Topic ID:</strong> {{ topic_id | default('REN-03') }}
+      </p>
+      <p style="margin: 0 0 6px 0; color: #475569; font-size: 0.95rem;">
+        <strong>Dataset Source:</strong> {{ dataset_source | default('Solar Power Generation Data (Kaggle — Plant 1 & Plant 2 Generation + Weather CSVs)') }}
+      </p>
+      <p style="margin: 0; color: #475569; font-size: 0.95rem;">
+        <strong>Selected Subset:</strong> {{ selected_subset | default('Daytime Observations (06:00–18:00) with Aligned Irradiance & Power Readings') }} |
+        <strong>Observations Analyzed:</strong> <strong>{{ observations_count | default(summary.final_rows if summary is defined and summary and summary.final_rows is defined else 1153) }}</strong>
+      </p>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+      <form method="POST" action="{{ url_for('dashboard') }}" style="margin: 0;">
+        {% if csrf_token is defined %}
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        {% endif %}
+        <input type="hidden" name="action" value="run_analysis" />
+        <button type="submit" class="btn-primary-custom">Run / Refresh Analysis</button>
+      </form>
+
+      <a href="{{ url_for('dataset') }}" style="text-decoration: none;">
+        <button type="button" style="background-color: #0F2942;">Dataset &amp; Cleaning Summary</button>
+      </a>
+
+      {% if download_output is defined %}
+        <a href="{{ url_for('download_output', filename='cleaned_dataset.csv') }}" style="text-decoration: none;">
+          <button type="button" style="background-color: #FFFFFF; color: #0F2942; border: 1px solid #CBD5E1;">
+            Download Cleaned CSV
+          </button>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Engineering Data Analytics Summary -->
+<section style="background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 4px solid #1D4ED8; border-radius: 10px; padding: 24px; margin-bottom: 22px;">
+  <h3 style="margin-top: 0; margin-bottom: 6px;">Engineering Data Analytics Summary</h3>
+  <p style="margin: 0 0 16px 0; color: #475569; font-size: 0.95rem;">
+    Computed on the cleaned, approved subset using sample conventions (<code>ddof=1</code>, variance in squared units). Each numerical result pairs with its engineering interpretation[cite: 11].
+  </p>
+
+  <div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; font-size: 0.94rem;">
+      <thead>
+        <tr>
+          <th style="text-align: left; padding: 11px 14px; border-bottom: 2px solid #0F2942;">Analysis Category</th>
+          <th style="text-align: left; padding: 11px 14px; border-bottom: 2px solid #0F2942;">Variable / Group &amp; Units</th>
+          <th style="text-align: left; padding: 11px 14px; border-bottom: 2px solid #0F2942;">Numerical Results</th>
+          <th style="text-align: left; padding: 11px 14px; border-bottom: 2px solid #0F2942;">Engineering Interpretation</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if analytics_rows is defined and analytics_rows %}
+          {% for row in analytics_rows %}
+            <tr>
+              <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9; font-weight: 600;">{{ row.category }}</td>
+              <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9;">{{ row.variable_units }}</td>
+              <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9;">{{ row.metrics }}</td>
+              <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9; color: #475569;">{{ row.interpretation }}</td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9; font-weight: 600;">Descriptive Statistics</td>
+            <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9;">AC Power (kW) &amp; Irradiance (kW/m²)</td>
+            <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9;">
+              {% if analytics is defined and analytics and analytics.descriptive_summary is defined %}
+                {{ analytics.descriptive_summary }}
+              {% else %}
+                Sample metrics (n=1,153, ddof=1) loaded from <code>pipeline_report.json</code>
+              {% endif %}
+            </td>
+            <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9; color: #475569;">
+              Captures central tendency, spread, and differences between mean and median across daytime operating intervals[cite: 11].
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9; font-weight: 600;">Distribution &amp; Outliers</td>
+            <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9;">IQR Spread, Skewness &amp; IQR Rule</td>
+            <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9;">
+              {% if analytics is defined and analytics and analytics.distribution_summary is defined %}
+                {{ analytics.distribution_summary }}
+              {% else %}
+                Skewness, IQR, and flagged outlier counts from <code>pipeline_report.json</code>
+              {% endif %}
+            </td>
+            <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9; color: #475569;">
+              Highlights asymmetry and extreme observations that may reflect rapid cloud transitions or valid operating peaks rather than confirmed faults[cite: 11].
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9; font-weight: 600;">Correlation &amp; Groups</td>
+            <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9;">Irradiance vs. AC Power; High vs. Cloud-Attenuated</td>
+            <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9;">
+              {% if analytics is defined and analytics and analytics.comparison_summary is defined %}
+                {{ analytics.comparison_summary }}
+              {% else %}
+                Correlation coefficient and group sizes/means from <code>pipeline_report.json</code>
+              {% endif %}
+            </td>
+            <td style="padding: 11px 14px; border-bottom: 1px solid #E2DFD9; color: #475569;">
+              Quantifies linear association and regime shifts without claiming causation beyond observed sample conditions[cite: 11].
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Static Research Visualizations (3 Required) -->
+<section style="background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 4px solid #F59E0B; border-radius: 10px; padding: 24px; margin-bottom: 22px;">
+  <h3 style="margin-top: 0; margin-bottom: 6px;">Static Research Visualizations (3 Required)</h3>
+  <p style="margin: 0 0 18px 0; color: #475569; font-size: 0.95rem;">
+    Generated from the cleaned daytime subset and served through protected application routes[cite: 12].
+  </p>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px;">
+    {% if static_plots is defined and static_plots %}
+      {% for plot in static_plots %}
+        <article style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 14px; background: #F8FAFC; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h4 style="margin: 0 0 10px 0; color: #0F2942; font-size: 1rem;">{{ plot.title }}</h4>
+            <img
+              src="{{ url_for('download_output', filename=plot.filename) if download_output is defined else url_for('static', filename='outputs/' ~ plot.filename) }}"
+              alt="{{ plot.title }}"
+              style="width: 100%; height: auto; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; margin-bottom: 10px;"
+            />
+          </div>
+          <div>
+            <p style="margin: 0 0 6px 0; font-size: 0.88rem; color: #0F2942;">
+              <strong>Main Finding:</strong> {{ plot.finding }}
+            </p>
+            {% if plot.meta %}
+              <p style="margin: 0; font-size: 0.82rem; color: #475569;">
+                <strong>Units / Groups / Range:</strong> {{ plot.meta }}
+              </p>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    {% else %}
+      <article style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 14px; background: #F8FAFC;">
+        <h4 style="margin: 0 0 10px 0; color: #0F2942; font-size: 1rem;">1. AC Power Output vs. Solar Irradiance</h4>
+        <img
+          src="{{ url_for('download_output', filename='static_plot_1.png') if download_output is defined else url_for('static', filename='outputs/static_plot_1.png') }}"
+          alt="AC Power Output vs. Solar Irradiance"
+          style="width: 100%; height: auto; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; margin-bottom: 10px;"
+        />
+        <p style="margin: 0 0 6px 0; font-size: 0.88rem; color: #0F2942;">
+          <strong>Main Finding:</strong> Higher irradiance generally corresponds to higher AC generation, while vertical scatter reflects variable cloud and operating conditions at similar irradiance levels.
+        </p>
+        <p style="margin: 0; font-size: 0.82rem; color: #475569;">
+          <strong>Units / Groups / Range:</strong> AC Power (kW), Irradiance (kW/m²); daytime subset (06:00–18:00).
+        </p>
+      </article>
+
+      <article style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 14px; background: #F8FAFC;">
+        <h4 style="margin: 0 0 10px 0; color: #0F2942; font-size: 1rem;">2. AC Power Distribution Across Irradiance Regimes</h4>
+        <img
+          src="{{ url_for('download_output', filename='static_plot_2.png') if download_output is defined else url_for('static', filename='outputs/static_plot_2.png') }}"
+          alt="AC Power Distribution Across Irradiance Regimes"
+          style="width: 100%; height: auto; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; margin-bottom: 10px;"
+        />
+        <p style="margin: 0 0 6px 0; font-size: 0.88rem; color: #0F2942;">
+          <strong>Main Finding:</strong> Cloud-attenuated intervals show substantially lower median AC power and distinct spread compared to higher-irradiance intervals.
+        </p>
+        <p style="margin: 0; font-size: 0.82rem; color: #475569;">
+          <strong>Units / Groups / Range:</strong> AC Power (kW); Cloud-Attenuated vs. High Irradiance regimes; daytime subset.
+        </p>
+      </article>
+
+      <article style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 14px; background: #F8FAFC;">
+        <h4 style="margin: 0 0 10px 0; color: #0F2942; font-size: 1rem;">3. Mean Daytime AC Power &amp; Irradiance by Hour</h4>
+        <img
+          src="{{ url_for('download_output', filename='static_plot_3.png') if download_output is defined else url_for('static', filename='outputs/static_plot_3.png') }}"
+          alt="Mean Daytime AC Power and Irradiance by Hour"
+          style="width: 100%; height: auto; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; margin-bottom: 10px;"
+        />
+        <p style="margin: 0 0 6px 0; font-size: 0.88rem; color: #0F2942;">
+          <strong>Main Finding:</strong> Both mean irradiance and mean AC power rise toward midday and taper toward evening across the filtered daytime hours.
+        </p>
+        <p style="margin: 0; font-size: 0.82rem; color: #475569;">
+          <strong>Units / Groups / Range:</strong> Mean AC Power (kW) &amp; Mean Irradiance (kW/m²); 24h clock hours (06:00–18:00).
+        </p>
+      </article>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Playable Data Animations (Stacked Vertically) -->
+<section style="background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 4px solid #1D4ED8; border-radius: 10px; padding: 24px; margin-bottom: 22px;">
+  <h3 style="margin-top: 0; margin-bottom: 6px;">Playable Data Animations (2 Required)</h3>
+  <p style="margin: 0 0 18px 0; color: #475569; font-size: 0.94rem;">
+    Interactive animations with built-in playback controls showing progression across daytime intervals and irradiance regimes.
+  </p>
+
+  <div style="display: flex; flex-direction: column; gap: 22px;">
+    <!-- Animation 1 -->
+    <div style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 16px; background: #F8FAFC;">
+      <h4 style="margin: 0 0 10px 0; color: #0F2942; font-size: 1rem;">
+        1. Chronological AC Power Progression Across Daytime Intervals
+      </h4>
+      <iframe
+        src="{{ url_for('protected_output', filename='animation_1_daily_profile.html') }}"
+        title="Animation 1: Chronological AC Power Progression"
+        style="width: 100%; height: 460px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; display: block;"
+        loading="lazy">
+      </iframe>
+      <p style="margin: 10px 0 4px 0; font-size: 0.9rem; color: #334155;">
+        <strong>Main Finding:</strong> Shows step-by-step fluctuations in AC power output across consecutive daytime timestamps.
+      </p>
+      <p style="margin: 0; font-size: 0.88rem; color: #475569;">
+        <strong>Frame Meaning &amp; Range:</strong> Frames step chronologically through daytime observation intervals (15-min sampling, 06:00–18:00).
+      </p>
+    </div>
+
+    <!-- Animation 2 -->
+    <div style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 16px; background: #F8FAFC;">
+      <h4 style="margin: 0 0 10px 0; color: #0F2942; font-size: 1rem;">
+        2. Hourly Mean AC Power Across Irradiance Regimes
+      </h4>
+      <iframe
+        src="{{ url_for('protected_output', filename='animation_2_regime_comparison.html') }}"
+        title="Animation 2: Hourly Mean AC Power Across Irradiance Regimes"
+        style="width: 100%; height: 460px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; display: block;"
+        loading="lazy">
+      </iframe>
+      <p style="margin: 10px 0 4px 0; font-size: 0.9rem; color: #334155;">
+        <strong>Main Finding:</strong> Compares hourly mean AC power between High Irradiance and Cloud-Attenuated intervals across the day.
+      </p>
+      <p style="margin: 0; font-size: 0.88rem; color: #475569;">
+        <strong>Frame Meaning &amp; Range:</strong> Frames progress by hour of day (24h clock across daytime operating hours) with AC power in kW.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% block title %}Dataset &amp; Analysis | REN-03{% endblock %}
+
+{% block content %}
+<!-- Filter & Cleaning Summary -->
+<section style="background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 4px solid #F59E0B; border-radius: 10px; padding: 24px; margin-bottom: 22px;">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;">
+    <div>
+      <h2 style="margin: 0 0 6px 0; font-size: 1.45rem;">Cleaned Dataset &amp; Pipeline Summary</h2>
+      <p style="margin: 0; color: #475569; font-size: 0.95rem;">
+        <strong>Approved Unique Filter:</strong> {{ filter_description | default('Daytime solar window (06:00–18:00) aligned with valid irradiance and generation measurements') }}
+      </p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" style="text-decoration: none;">
+      <button type="button" style="background-color: #0F2942;">Back to Dashboard</button>
+    </a>
+  </div>
+
+  {% set has_summary = summary is defined and summary %}
+  {% set gen_rows = summary.gen_grouped_rows if has_summary and summary.gen_grouped_rows is defined else 0 %}
+  {% set weather_rows = summary.weather_grouped_rows if has_summary and summary.weather_grouped_rows is defined else 0 %}
+  {% set raw_total = summary.raw_rows if has_summary and summary.raw_rows is defined else (gen_rows + weather_rows) %}
+  {% set missing_rm = summary.missing_removed if has_summary and summary.missing_removed is defined else 0 %}
+  {% set dupes_rm = summary.duplicates_removed if has_summary and summary.duplicates_removed is defined else 0 %}
+  {% set invalid_excl = summary.invalid_flagged_excluded if has_summary and summary.invalid_flagged_excluded is defined else 0 %}
+  {% set final_cnt = summary.final_rows if has_summary and summary.final_rows is defined else 1153 %}
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 16px;">
+    <div style="background: #F8FAFC; border: 1px solid #CBD5E1; border-top: 3px solid #0F2942; border-radius: 8px; padding: 14px;">
+      <div style="font-size: 0.8rem; color: #475569; font-weight: 600;">RAW GROUPED ROWS</div>
+      <div style="font-size: 1.45rem; font-weight: 700; color: #0F2942; margin-top: 4px;">
+        {{ "{:,}".format(raw_total if raw_total else 6340) }}
+      </div>
+      <div style="font-size: 0.78rem; color: #475569; margin-top: 2px;">
+        Gen: {{ "{:,}".format(gen_rows) }} &bull; Weather: {{ "{:,}".format(weather_rows) }}
+      </div>
+    </div>
+
+    <div style="background: #F8FAFC; border: 1px solid #CBD5E1; border-top: 3px solid #D97706; border-radius: 8px; padding: 14px;">
+      <div style="font-size: 0.8rem; color: #475569; font-weight: 600;">MISSING REMOVED</div>
+      <div style="font-size: 1.45rem; font-weight: 700; color: #92400E; margin-top: 4px;">
+        {{ "{:,}".format(missing_rm) }}
+      </div>
+      <div style="font-size: 0.78rem; color: #475569; margin-top: 2px;">Incomplete records dropped</div>
+    </div>
+
+    <div style="background: #F8FAFC; border: 1px solid #CBD5E1; border-top: 3px solid #D97706; border-radius: 8px; padding: 14px;">
+      <div style="font-size: 0.8rem; color: #475569; font-weight: 600;">DUPLICATES REMOVED</div>
+      <div style="font-size: 1.45rem; font-weight: 700; color: #92400E; margin-top: 4px;">
+        {{ "{:,}".format(dupes_rm) }}
+      </div>
+      <div style="font-size: 0.78rem; color: #475569; margin-top: 2px;">Duplicate keys removed</div>
+    </div>
+
+    <div style="background: #F8FAFC; border: 1px solid #CBD5E1; border-top: 3px solid #D97706; border-radius: 8px; padding: 14px;">
+      <div style="font-size: 0.8rem; color: #475569; font-weight: 600;">INVALID / EXCLUDED</div>
+      <div style="font-size: 1.45rem; font-weight: 700; color: #92400E; margin-top: 4px;">
+        {{ "{:,}".format(invalid_excl) }}
+      </div>
+      <div style="font-size: 0.78rem; color: #475569; margin-top: 2px;">Out-of-range / filtered</div>
+    </div>
+
+    <div style="background: #FFFBEB; border: 1px solid #F59E0B; border-top: 3px solid #1D4ED8; border-radius: 8px; padding: 14px;">
+      <div style="font-size: 0.8rem; color: #92400E; font-weight: 700;">FINAL CLEAN ROWS</div>
+      <div style="font-size: 1.45rem; font-weight: 700; color: #0F2942; margin-top: 4px;">
+        {{ "{:,}".format(final_cnt) }}
+      </div>
+      <div style="font-size: 0.78rem; color: #475569; margin-top: 2px;">Approved analysis subset</div>
+    </div>
+  </div>
+
+  <p style="margin: 0; font-size: 0.9rem; color: #475569; background: #F8FAFC; padding: 12px 14px; border-left: 3px solid #1D4ED8; border-radius: 4px;">
+    <strong>Pipeline &amp; Daytime Note:</strong> Grouping raw generation and weather logs, aligning timestamps, applying the daytime operating filter, and removing missing, duplicate, or invalid entries narrows the working subset to <strong>{{ "{:,}".format(final_cnt) }}</strong> rows. Early-morning intervals (such as 06:00) reflect initial solar ramp-up and interval rounding/aggregation rather than sensor failure.
+  </p>
+</section>
+
+<!-- Cleaned Data Preview -->
+<section style="background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 4px solid #0F2942; border-radius: 10px; padding: 24px; margin-bottom: 22px;">
+  <h3 style="margin-top: 0; margin-bottom: 6px;">Cleaned Dataset Preview</h3>
+  <p style="margin: 0 0 14px 0; color: #475569; font-size: 0.94rem;">
+    Sample rows from the cleaned subset used for statistical analysis and visualization generation.
+  </p>
+
+  <div style="max-width: 100%; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF;">
+    {% if preview_rows is defined and preview_rows and preview_columns is defined and preview_columns %}
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.78rem; table-layout: fixed;">
+        <thead>
+          <tr>
+            {% for col in preview_columns %}
+              <th style="text-align: left; padding: 7px 6px; background: #0F2942; color: #FFFFFF; overflow-wrap: anywhere; word-break: break-word;">{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in preview_rows %}
+            <tr>
+              {% for col in preview_columns %}
+                <td style="padding: 6px; border-bottom: 1px solid #E2DFD9; color: #0F2942; overflow-wrap: anywhere; word-break: break-word;">
+                  {{ row[col] if row[col] is defined else '' }}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p style="padding: 16px; margin: 0; color: #475569;">
+        No preview rows available yet—ensure <code>cleaned_dataset.csv</code> exists and run the analysis pipeline.
+      </p>
+    {% endif %}
+  </div>
+
+  <!-- Explanation Below Cleaned Dataset Preview -->
+  <div style="margin-top: 16px; padding: 14px 16px; border: 1px solid #CBD5E1; border-left: 4px solid #1D4ED8; border-radius: 8px; background: #F8FAFC; color: #0F2942;">
+    <h4 style="margin: 0 0 8px; font-size: 0.98rem; color: #0F2942;">
+      How to Read These Cleaned Preview Rows
+    </h4>
+    <ul style="margin: 0; padding-left: 20px; color: #334155; font-size: 0.9rem; line-height: 1.55;">
+      <li style="margin-bottom: 6px;">
+        <strong style="color: #0F2942;"><code>PLANT_ID</code> &amp; <code>dt</code>:</strong> Identifies the solar plant/unit and the aligned 15-minute daytime timestamp within the <code>06:00–18:00</code> operating window.
+      </li>
+      <li style="margin-bottom: 6px;">
+        <strong style="color: #0F2942;"><code>DC_POWER</code>, <code>AC_POWER</code> &amp; <code>IRRADIATION</code>:</strong> Shows direct-current array output, converted alternating-current output, and incident solar irradiance across daytime intervals.
+      </li>
+      <li style="margin-bottom: 6px;">
+        <strong style="color: #0F2942;"><code>AMBIENT_TEMPERATURE</code> &amp; <code>MODULE_TEMPERATURE</code>:</strong> Compares surrounding air temperature against panel temperature, with float values rounded to 3 decimal places for compact readability.
+      </li>
+      <li>
+        <strong style="color: #0F2942;"><code>outlier_iqr_ac</code>:</strong> Flags whether <code>AC_POWER</code> falls outside the interquartile range threshold (<code>True</code>/<code>False</code>) so potential cloud-shading or transient anomalies can be inspected without silently deleting valid records.
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- Sample Descriptive Statistics (ddof=1) -->
+<section style="background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 4px solid #1D4ED8; border-radius: 10px; padding: 24px; margin-bottom: 22px;">
+  <h3 style="margin-top: 0; margin-bottom: 6px;">Sample Descriptive Statistics (NumPy, <code>ddof=1</code>)</h3>
+  <p style="margin: 0 0 14px 0; color: #475569; font-size: 0.94rem;">
+    Sample standard deviation and sample variance use <code>ddof=1</code>; variance is reported in squared units while standard deviation and central tendency use the original variable units.
+  </p>
+
+  <div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem;">
+      <thead>
+        <tr>
+          <th style="text-align: left; padding: 10px 12px; border-bottom: 2px solid #0F2942;">Variable &amp; Unit</th>
+          <th style="text-align: right; padding: 10px 12px; border-bottom: 2px solid #0F2942;">Count (n)</th>
+          <th style="text-align: right; padding: 10px 12px; border-bottom: 2px solid #0F2942;">Mean</th>
+          <th style="text-align: right; padding: 10px 12px; border-bottom: 2px solid #0F2942;">Median</th>
+          <th style="text-align: right; padding: 10px 12px; border-bottom: 2px solid #0F2942;">Sample SD (s)</th>
+          <th style="text-align: right; padding: 10px 12px; border-bottom: 2px solid #0F2942;">Sample Var (s²)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if stats_summary is defined and stats_summary %}
+          {% for item in stats_summary %}
+            <tr>
+              <td style="padding: 10px 12px; border-bottom: 1px solid #E2DFD9; font-weight: 600; color: #0F2942;">
+                {{ item.label | default(item.variable) | default(item.name) | default('Metric') }}
+              </td>
+              <td style="padding: 10px 12px; border-bottom: 1px solid #E2DFD9; text-align: right; color: #0F2942;">
+                {{ item.count | default(item.n) | default('') }}
+              </td>
+              <td style="padding: 10px 12px; border-bottom: 1px solid #E2DFD9; text-align: right; color: #0F2942;">
+                {{ item.mean | default('') }}
+              </td>
+              <td style="padding: 10px 12px; border-bottom: 1px solid #E2DFD9; text-align: right; color: #0F2942;">
+                {{ item.median | default('') }}
+              </td>
+              <td style="padding: 10px 12px; border-bottom: 1px solid #E2DFD9; text-align: right; color: #0F2942;">
+                {{ item.std | default(item.sd) | default('') }}
+              </td>
+              <td style="padding: 10px 12px; border-bottom: 1px solid #E2DFD9; text-align: right; color: #0F2942;">
+                {{ item.var | default(item.variance) | default('') }}
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="6" style="padding: 14px; text-align: center; color: #475569;">
+              Run the pipeline to populate live <code>ddof=1</code> statistics across AC/DC power, irradiation, and module/ambient temperatures.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Explanatory Notes for Sample Descriptive Statistics -->
+  <div style="margin-top: 18px; padding: 14px 16px; border: 1px solid #CBD5E1; border-left: 4px solid #F59E0B; border-radius: 8px; background: #F8FAFC; color: #0F2942;">
+    <h4 style="margin: 0 0 8px; font-size: 0.98rem; color: #0F2942;">
+      Statistical Notes
+    </h4>
+    <ul style="margin: 0; padding-left: 20px; color: #334155; font-size: 0.9rem; line-height: 1.55;">
+      <li style="margin-bottom: 6px;">
+        <strong style="color: #0F2942;">Sample Convention (<code>ddof=1</code>):</strong> Sample standard deviation and sample variance divide by <code>n - 1</code> across the <code>{{ "{:,}".format(final_cnt) }}</code> daytime records (<code>06:00–18:00</code>), reporting variance in squared units while central tendency and standard deviation stay in original units.
+      </li>
+      <li style="margin-bottom: 6px;">
+        <strong style="color: #0F2942;">Power &amp; Cloud-Cover Variability:</strong> <code>DC_POWER</code> and <code>AC_POWER</code> exhibit substantial spread and differences between mean and median as intermittent cloud cover and solar ramp-up/ramp-down shifts affect output.
+      </li>
+      <li>
+        <strong style="color: #0F2942;">Irradiance &amp; Temperature Relationship:</strong> <code>IRRADIATION</code> anchors available solar energy, while <code>MODULE_TEMPERATURE</code> generally exceeds <code>AMBIENT_TEMPERATURE</code> during daytime operation due to solar heating and conversion losses.
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- Numerical Transformations -->
+<section style="background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 4px solid #0F2942; border-radius: 10px; padding: 24px;">
+  <h3 style="margin-top: 0; margin-bottom: 6px;">Numerical Transformations</h3>
+  <p style="margin: 0 0 14px 0; color: #475569; font-size: 0.94rem;">
+    Data preparation steps, regime indicators, and standardization operations applied during pipeline processing.
+  </p>
+
+  {% set active_transforms = transformations if (transformations is defined and transformations) else [
+    {
+      'name': 'Timestamp Standardization & Hour Extraction',
+      'formula': 'dt = pd.to_datetime(DATE_TIME); hour = dt.dt.hour',
+      'detail': 'Aligns 15-minute generation and weather sensor records and isolates the 06:00–18:00 daytime window.'
+    },
+    {
+      'name': 'Numeric Type Coercion & Unit Alignment',
+      'formula': 'pd.to_numeric(..., errors="coerce")',
+      'detail': 'Converts raw sensor strings into floating-point arrays for NumPy statistical operations.'
+    },
+    {
+      'name': 'Median-Split Regime Indicator',
+      'formula': 'regime = 1 if IRRADIATION >= median(IRRADIATION) else 0',
+      'detail': 'Categorizes daytime observations into high-irradiance vs. low/attenuated-irradiance (cloud-interference) regimes.'
+    },
+    {
+      'name': 'Z-Score Standardization (Sample ddof=1)',
+      'formula': 'z = (x - mean) / SD (ddof=1)',
+      'detail': 'Places variables on a common scale to inspect dispersion and relative shifts across irradiance and temperature.'
+    }
+  ] %}
+
+  <div style="max-width: 100%; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; overflow: hidden;">
+    <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem; table-layout: fixed;">
+      <thead>
+        <tr>
+          <th style="text-align: left; padding: 9px 12px; background: #0F2942; color: #FFFFFF; width: 26%; overflow-wrap: anywhere; word-break: break-word;">Transformation</th>
+          <th style="text-align: left; padding: 9px 12px; background: #0F2942; color: #FFFFFF; width: 34%; overflow-wrap: anywhere; word-break: break-word;">Operation / Formula</th>
+          <th style="text-align: left; padding: 9px 12px; background: #0F2942; color: #FFFFFF; width: 40%; overflow-wrap: anywhere; word-break: break-word;">Engineering Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in active_transforms %}
+          <tr>
+            <td style="padding: 9px 12px; border-bottom: 1px solid #E2DFD9; font-weight: 600; color: #0F2942; overflow-wrap: anywhere; word-break: break-word;">
+              {{ t.name }}
+            </td>
+            <td style="padding: 9px 12px; border-bottom: 1px solid #E2DFD9; color: #0F2942; font-family: monospace; font-size: 0.82rem; overflow-wrap: anywhere; word-break: break-word;">
+              {{ t.formula | default('') }}
+            </td>
+            <td style="padding: 9px 12px; border-bottom: 1px solid #E2DFD9; color: #334155; overflow-wrap: anywhere; word-break: break-word;">
+              {{ t.detail }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>User Role Management</h1>
+  <p><a href="{{ url_for('students') }}">Back to Students</a></p>
+
+  <table border="1" cellpadding="6">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Display Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+        <tr>
+          <td>{{ user.id }}</td>
+          <td>{{ user.display_name or '-' }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.role }}</td>
+          <td>
+            {% if user.id == current_user.id %}
+              <span>Current Admin</span>
+            {% else %}
+              <form method="POST" action="{{ url_for('toggle_user_role', user_id=user.id) }}">
+                <button type="submit">
+                  Make {{ 'Viewer' if user.role == 'admin' else 'Admin' }}
+                </button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

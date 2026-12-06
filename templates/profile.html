@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Profile Management</h2>
+
+  <p><strong>Email:</strong> {{ user.email }}</p>
+  <p><strong>Role:</strong> {{ user.role }}</p>
+  <p><strong>Display Name:</strong> {{ user.display_name or 'Not set' }}</p>
+
+  {% if user.image_filename %}
+    <div>
+      <p><strong>Profile Picture:</strong></p>
+      <img
+        src="{{ url_for('static', filename='uploads/' + user.image_filename) }}"
+        alt="Profile Picture"
+        width="150"
+      >
+    </div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('profile') }}" enctype="multipart/form-data">
+    <div>
+      <label for="display_name">Display Name:</label>
+      <input
+        type="text"
+        id="display_name"
+        name="display_name"
+        value="{{ user.display_name or '' }}"
+        required
+      >
+    </div>
+
+    <div>
+      <label for="profile_image">Profile Picture (.jpg, .jpeg, .png):</label>
+      <input
+        type="file"
+        id="profile_image"
+        name="profile_image"
+        accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+      >
+    </div>
+
+    <button type="submit">Save Profile</button>
+  </form>
+{% endblock %}

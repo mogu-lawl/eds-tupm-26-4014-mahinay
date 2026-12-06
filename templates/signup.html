@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Sign Up | Engineering Research App{% endblock %}
+
+{% block content %}
+<section class="auth-page" style="min-height: 62vh; display: flex; align-items: center; justify-content: center; padding: 28px 16px;">
+  <div class="auth-card auth-card--signup" style="width: 100%; max-width: 440px; background: #FFFFFF; border: 1px solid #E2DFD9; border-top: 4px solid #EC7A1C; border-radius: 12px; padding: 28px; box-shadow: 0 10px 25px rgba(68, 68, 59, 0.08);">
+    <h2 style="margin-top: 0; margin-bottom: 6px; color: #44443B;">Create Research Account</h2>
+    <p style="font-size: 14px; color: #555; margin-top: 0; margin-bottom: 18px;">
+      Register to access protected research results and visualizations.
+    </p>
+
+    <form method="POST" action="{{ url_for('signup') }}" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div style="margin-bottom: 14px;">
+        {{ form.email.label(style="display: block; font-size: 13px; font-weight: 600; color: #44443B; margin-bottom: 6px;") }}
+        {{ form.email(placeholder="student@tup.edu.ph", style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #D5D0C8; border-radius: 8px; font-size: 14px;") }}
+        {% for error in form.email.errors %}
+          <small style="color: #99462C; display: block; margin-top: 4px;">{{ error }}</small>
+        {% endfor %}
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        {{ form.password.label(style="display: block; font-size: 13px; font-weight: 600; color: #44443B; margin-bottom: 6px;") }}
+        {{ form.password(placeholder="Enter a strong password", style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #D5D0C8; border-radius: 8px; font-size: 14px;") }}
+        {% for error in form.password.errors %}
+          <small style="color: #99462C; display: block; margin-top: 4px;">{{ error }}</small>
+        {% endfor %}
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        {{ form.confirm_password.label(style="display: block; font-size: 13px; font-weight: 600; color: #44443B; margin-bottom: 6px;") }}
+        {{ form.confirm_password(placeholder="Re-enter your password", style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #D5D0C8; border-radius: 8px; font-size: 14px;") }}
+        {% for error in form.confirm_password.errors %}
+          <small style="color: #99462C; display: block; margin-top: 4px;">{{ error }}</small>
+        {% endfor %}
+      </div>
+
+      <button type="submit" style="width: 100%; margin-top: 8px; padding: 11px 16px; background: #99462C; color: #FFFFFF; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;">
+        Sign Up
+      </button>
+    </form>
+
+    <p style="text-align: center; margin-top: 16px; margin-bottom: 0; font-size: 14px; color: #555;">
+      Already have an account? <a href="{{ url_for('signin') }}" style="color: #99462C; font-weight: 600; text-decoration: none;">Sign In</a>
+    </p>
+  </div>
+</section>
+{% endblock %}
